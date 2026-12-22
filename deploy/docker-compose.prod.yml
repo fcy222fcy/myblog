@@ -83,6 +83,10 @@ services:
       - "443:443"
     volumes:
       - ./ssl:/etc/nginx/ssl:ro
+      # 食友（shiyou）统一网关：额外 vhost + 后台静态资源 + ACME 校验目录
+      - ./nginx-extra/shiyou.conf:/etc/nginx/conf.d/shiyou.conf:ro
+      - ./nginx-extra/admin-out:/usr/share/nginx/shiyou-admin:ro
+      - ./nginx-extra/acme:/var/www/acme:ro
     depends_on: [backend]
     networks: [gin-blog]
 
