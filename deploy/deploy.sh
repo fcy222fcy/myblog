@@ -49,7 +49,7 @@ smoke_check() {
       port=${published##*:}
       if [ -n "$port" ] \
         && [ "$(http_status "https://127.0.0.1:$port/")" = '200' ] \
-        && [ "$(http_status "https://127.0.0.1:$port/api/v1/articles")" = '200' ]; then
+        && [ "$(http_status "https://127.0.0.1:$port/api/v1/articles?page=1&page_size=1")" = '200' ]; then
         return 0
       fi
     fi

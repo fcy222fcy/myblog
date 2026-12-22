@@ -46,7 +46,7 @@ test "$(cat "$sandbox/app/.release")" = sha-new
 grep -q 'tag=sha-new docker compose' "$MOCK_LOG"
 grep -q 'port nginx 443' "$MOCK_LOG"
 grep -q 'https://127.0.0.1:443/' "$MOCK_LOG"
-grep -q 'https://127.0.0.1:443/api/v1/articles' "$MOCK_LOG"
+grep -q 'https://127.0.0.1:443/api/v1/articles?page=1&page_size=1' "$MOCK_LOG"
 if grep -q 'http://127.0.0.1' "$MOCK_LOG"; then
   echo 'smoke check still probes plain http, where a 301 proves nothing' >&2
   exit 1
