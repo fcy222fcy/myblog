@@ -80,7 +80,7 @@
             建站历程
           </h2>
           <ol class="timeline">
-            <li v-for="(item, idx) in siteHistory" :key="idx" class="timeline-item" :class="idx % 2 === 0 ? 'timeline-right' : 'timeline-left'">
+            <li v-for="(item, idx) in sortedSiteHistory" :key="`${item.date || ''}-${item.content || idx}`" class="timeline-item" :class="idx % 2 === 0 ? 'timeline-left' : 'timeline-right'">
               <div class="timeline-dot"></div>
               <div class="timeline-card">
                 <div class="timeline-date">{{ formatDate(item.date) }}</div>
@@ -88,6 +88,13 @@
               </div>
             </li>
           </ol>
+          <div class="timeline-ending">
+            <div class="timeline-ending-mark" aria-hidden="true"></div>
+            <p class="timeline-ending-title">
+              {{ historyEnding.title }}<span class="timeline-ending-caret" aria-hidden="true"></span>
+            </p>
+            <p class="timeline-ending-sub">{{ historyEnding.subtitle }}</p>
+          </div>
         </div>
       </div>
     </template>
@@ -95,7 +102,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, h } from 'vue'
+import { ref, computed, onMounted, h } from 'vue'
 import { getAboutPage } from '../api/about'
 import { handleError } from '../utils/errorHandler'
 import { parseProjects, parseSkills } from '../utils/aboutData'
@@ -111,6 +118,12 @@ const typingLines = [
   '写点代码 · 记录点想法'
 ]
 
+// 建站历程尾部寄语（如需调整措辞，改这里即可）
+const historyEnding = {
+  title: '我的故事仍在书写',
+  subtitle: '旧章已落款，新篇才刚刚开始'
+}
+
 const loading = ref(false)
 const error = ref(null)
 const aboutData = ref({})
@@ -119,6 +132,14 @@ const projects = ref([])
 const aboutMe = ref([])
 const aboutSite = ref([])
 const siteHistory = ref([])
+
+// 建站历程按时间倒序展示：最近的事在最上面，越往下越早；同月份内后发生的排前面
+const sortedSiteHistory = computed(() =>
+  siteHistory.value
+    .map((item, idx) => ({ item, idx }))
+    .sort((a, b) => String(b.item.date || '').localeCompare(String(a.item.date || '')) || b.idx - a.idx)
+    .map(({ item }) => item)
+)
 
 // 日期格式化：YYYY-MM-DD → YYYY-MM
 const formatDate = (dateStr) => {
@@ -209,6 +230,7 @@ const iconList = [
   { key: 'credit-card', name: '信用卡', path: 'M21 4H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM1 10h22;M7 15h4' },
   { key: 'gift', name: '礼物', path: 'M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z' },
   { key: 'cake', name: '蛋糕', path: 'M12 2a3 3 0 0 0-3 3c0 .5.1 1 .3 1.4L7 9H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-3l-2.3-2.6A3 3 0 0 0 15 5a3 3 0 0 0-3-3zM12 2v2;M8 15h.01;M16 15h.01;M2 17h20' },
+  { key: 'rice-bowl', name: '米饭', path: 'M3 11h18;M4 11c.5 4.6 3.6 8 8 8s7.5-3.4 8-8;M7.5 11a4.5 4.5 0 0 1 9 0;M9.5 21h5;M10 9h.01;M12 8.4h.01;M14 9h.01' },
   { key: 'calendar', name: '日历', path: 'M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM16 2v4M8 2v4M3 10h18' },
   { key: 'clock', name: '时钟', path: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2' },
   { key: 'mail', name: '邮箱', path: 'M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6' },
@@ -226,6 +248,7 @@ const iconList = [
   { key: 'bar-chart', name: '柱状图', path: 'M12 20V10;M18 20V4;M6 20v-4' },
   { key: 'activity', name: '活动', path: 'M22 12h-4l-3 9L9 3l-3 9H2' },
   { key: 'zap', name: '速度', path: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z' },
+  { key: 'bot', name: '机器人', path: 'M12 8V4H8;M4 10a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z;M2 14h2;M20 14h2;M15 13v2;M9 13v2' },
   { key: 'shield', name: '安全', path: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
   { key: 'lock', name: '锁定', path: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4' },
   { key: 'key', name: '密钥', path: 'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4' },
@@ -295,8 +318,8 @@ const fetchAbout = async () => {
     skills.value = ['Golang', 'Erlang', 'C# / WPF', 'Unity', 'Docker', 'Vue 3', 'MySQL', 'Gin', 'GORM']
     projects.value = [
       { name: 'myblog', description: '个人技术博客仓库，记录 Go 后端、AI Agent、RAG、工程实践与学习总结；本站即基于 Go + Gin + GORM + Vue 3 从零自研。', url: 'https://github.com/fcy222fcy/myblog', icon: 'feather' },
-      { name: 'QavorOnline', description: 'Qavor 在线演示平台，展示 AI Agent 构建、RAG 知识接入、工具扩展与运行观测能力（Vue + Vite 前端）。', url: 'https://github.com/fcy222fcy/QavorOnline', icon: 'zap' },
-      { name: 'shiyou（食友）', description: '面向大学城学生的美食评价与发现平台，覆盖食堂档口、校门口小店、外卖等场景；Go + Gin + GORM + MySQL + Redis 构建。', url: 'https://github.com/fcy222fcy/shiyou', icon: 'server' },
+      { name: 'QavorOnline', description: 'Qavor 在线演示平台，展示 AI Agent 构建、RAG 知识接入、工具扩展与运行观测能力（Vue + Vite 前端）。', url: 'https://github.com/fcy222fcy/QavorOnline', icon: 'bot' },
+      { name: 'shiyou（食友）', description: '面向大学城学生的美食评价与发现平台，覆盖食堂档口、校门口小店、外卖等场景；Go + Gin + GORM + MySQL + Redis 构建。', url: 'https://github.com/fcy222fcy/shiyou', icon: 'rice-bowl' },
       { name: 'VibeCoding-Lab', description: 'Vibe Coding 实验仓库，记录小型项目、前端 Demo 与 AI 辅助开发实践。', url: 'https://github.com/fcy222fcy/VibeCoding-Lab', icon: 'package' }
     ]
     aboutMe.value = [
@@ -487,6 +510,77 @@ onMounted(fetchAbout)
   word-break: break-word;
 }
 
+/* ===== 时间线尾部寄语：故事仍在书写 ===== */
+.timeline-ending {
+  position: relative;
+  margin-top: 46px;
+  padding-top: 14px;
+  text-align: center;
+}
+
+/* 延续时间线中轴的竖线 */
+.timeline-ending::before {
+  content: '';
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 34px;
+  background: var(--card-separator-color, #e5e7eb);
+}
+
+/* 空心节点：与实心蓝点呼应的“未完待续” */
+.timeline-ending-mark {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #2b6cf6;
+  background: var(--card-background, #fdfdfb);
+  box-shadow: 0 0 0 4px rgba(43, 108, 246, 0.12);
+}
+
+.timeline-ending-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--card-text-color-main, #333333);
+}
+
+/* 闪烁光标：暗示故事还在继续写下去 */
+.timeline-ending-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  border-radius: 1px;
+  background: #2b6cf6;
+  animation: timeline-caret-blink 1.1s steps(1, end) infinite;
+}
+
+.timeline-ending-sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--card-text-color-secondary, #8a8f98);
+}
+
+@keyframes timeline-caret-blink {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-ending-caret { animation: none; }
+}
+
 /* 响应式：窄屏切换为单侧布局 */
 @media (max-width: 720px) {
   .site-history-card {
@@ -520,6 +614,24 @@ onMounted(fetchAbout)
     border-right: none;
     border-top: none;
     transform: rotate(45deg);
+  }
+
+  .timeline-ending {
+    margin-top: 42px;
+    padding-top: 12px;
+    padding-left: 42px;
+    text-align: left;
+  }
+
+  .timeline-ending::before {
+    top: -42px;
+    left: 14px;
+    transform: none;
+  }
+
+  .timeline-ending-mark {
+    top: -15px;
+    left: 14px;
   }
 }
 
